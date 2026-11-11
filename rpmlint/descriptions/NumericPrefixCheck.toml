@@ -1,0 +1,7 @@
+dropin-without-numeric-prefix="""
+Configuration drop-in files in this directory should use a numeric prefix
+to ensure a deterministic ordering, for example "99-mysetting.conf".
+The file is matched by the service PathPattern but its basename does not
+match the configured NamePattern. This rule can be disabled or adjusted
+per service via the NumericPrefixCheck configuration.
+"""
