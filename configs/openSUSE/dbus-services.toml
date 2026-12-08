@@ -1772,3 +1772,41 @@ hash     = "ca68921fd8b3c61b406608e8985864220ededd01de958ffd8385c53edc7d43f5"
 path     = "/usr/share/dbus-1/system.d/io.github.t4t5.Owly.conf"
 digester = "xml"
 hash     = "c3e1e16c6dd17028f29ebac7f8410ba74a45204ba5ae8204fa16454155bf1c5c"
+
+[[FileDigestGroup]]
+package  = "mddm"
+note     = "display manager D-Bus API (mostly read-only properties/signals)"
+bug      = "bsc#1291951"
+type     = "dbus"
+[[FileDigestGroup.digests]]
+path     = "/usr/share/dbus-1/system.d/org.freedesktop.DisplayManager-mddm.conf"
+digester = "xml"
+hash     = "46211bb95e3a529bf422c876e734b22c77d40fee274c9312505794f1a69a19a3"
+
+[[FileDigestGroup]]
+package  = "mddm-config-bin"
+note     = "API for controlling display manager configuration"
+bug      = "bsc#1292359"
+type     = "dbus"
+[[FileDigestGroup.digests]]
+path     = "/usr/share/dbus-1/system-services/org.moderndesktop.MddmConfig1.service"
+digester = "shell"
+hash     = "4bcdfd0e0baf57c19af79d22ed291de664980a725b8f78ec48747a958826ebf9"
+[[FileDigestGroup.digests]]
+path     = "/usr/share/dbus-1/system.d/org.moderndesktop.MddmConfig1.conf"
+digester = "xml"
+hash     = "f16f86dd7b140eba3b430279f21a6f1de55db6f574917f0d5c362946cf64394c"
+
+[[FileDigestGroup]]
+package  = "kcm-mddm"
+note     = "KDE configuration module for controlling display manager configuration"
+bug      = "bsc#1292359"
+type     = "dbus"
+[[FileDigestGroup.digests]]
+path     = "/usr/share/dbus-1/system-services/org.kde.kcontrol.kcmmddm.service"
+digester = "shell"
+hash     = "acc78e598f4e79f092acf7313993f4f11d2bf579bd1479d6606a40081a5bef70"
+[[FileDigestGroup.digests]]
+path     = "/usr/share/dbus-1/system.d/org.kde.kcontrol.kcmmddm.conf"
+digester = "xml"
+hash     = "cfc4b032559beb94de60eb36660d0c7ad1faf1248f7091f56a23302d13358eb0"
