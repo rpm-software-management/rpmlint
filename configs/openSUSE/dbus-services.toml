@@ -1491,6 +1491,16 @@ digester = "shell"
 hash     = "8dff187bd14e516fd976731fb4ab3996bb92b36dfa944733655641a6aec215e1"
 
 [[FileDigestGroup]]
+package  = "dnf5-plugin-automatic"
+note     = "non-autostarted minimal service which reports unattended update success via a signal"
+bug      = "bsc#1293409"
+type     = "dbus"
+[[FileDigestGroup.digests]]
+path     = "/usr/share/dbus-1/system.d/org.rpm.dnf.v0.Automatic.conf"
+digester = "xml"
+hash     = "3352a50801262d76be85dbd2fb678c0cffcf598c7f4a88b3d23ab24f901094c9"
+
+[[FileDigestGroup]]
 package  = "gnome-remote-desktop"
 note     = "system wide remote desktop access to the display manager"
 bugs     = ["bsc#1222159", "bsc#1230406", "bsc#1258407", "bsc#1276523"]
