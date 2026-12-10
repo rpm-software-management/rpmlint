@@ -440,27 +440,8 @@ def test_run_rpmlintrc_multiple(capsys, packages):
     assert '0 badness' in out
 
 
-RECURSIVE_GLOBAL_SPEC = """\
-Name:           recursive-global
-Version:        1.0
-Release:        0
-Summary:        Spec file that redefines a macro with itself
-License:        MIT
-URL:            https://github.com/rpm-software-management/rpmlint
-BuildArch:      noarch
-
-%global __rpmlint_test_cmd xvfb-run %__rpmlint_test_cmd
-
-%description
-Spec file that redefines a macro with itself.
-
-%files
-
-%changelog
-"""
-
-
-def test_run_same_spec_twice(capsys, tmp_path):
+@pytest.mark.parametrize('spec', [Path('test/spec/recursive-global.spec')])
+def test_run_same_spec_twice(capsys, spec):
     """
     A %global macro from one spec file must not leak into the next one.
 
@@ -469,14 +450,8 @@ def test_run_same_spec_twice(capsys, tmp_path):
     this definition leaks, the second parse expands the macro into itself
     (issue #1649).
     """
-    specs = []
-    for name in ('first', 'second'):
-        spec = tmp_path / name / 'recursive-global.spec'
-        spec.parent.mkdir()
-        spec.write_text(RECURSIVE_GLOBAL_SPEC)
-        specs.append(spec)
     additional_options = {
-        'rpmfile': specs,
+        'rpmfile': [spec, spec],
     }
     options = {**options_preset, **additional_options}
     linter = Lint(options)
