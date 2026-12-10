@@ -100,4 +100,4 @@ type     = "permissions"
 [[FileDigestGroup.digests]]
 path     = "/etc/permissions.d/permissions-commoncriteria"
 digester = "shell"
-hash     = "87de5ddd6019f8bf73c9fdfceaa0574d457e5eea80c9e0cb80e80ef0de95faef"
+hash     = "d21cfb1279eb4f69cfb8b69ae92d8407e5d59a7d87dbf37fea315215a4f71f82"
