@@ -46,6 +46,7 @@ basic_tests = [
     'MenuCheck',
     'MenuXDGCheck',
     'MixedOwnershipCheck',
+    'NumericPrefixCheck',
     'PkgConfigCheck',
     'PostCheck',
     'PythonCheck',

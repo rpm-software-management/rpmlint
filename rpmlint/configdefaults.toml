@@ -18,6 +18,7 @@ Checks = [
     "MenuCheck",
     "MenuXDGCheck",
     "MixedOwnershipCheck",
+    "NumericPrefixCheck",
     "PkgConfigCheck",
     "PostCheck",
     "PythonCheck",
@@ -318,6 +319,19 @@ ValidLicenseExceptions = []
 
 # Default list of authorized PAM modules
 PAMAuthorizedModules = []
+
+# Numeric prefix naming convention for selected drop-in config directories.
+# Each rule can be enabled/disabled and adjusted individually.
+# path pattern matches full file paths that belong to the service.
+# name pattern validates the basename against the naming guideline.
+[NumericPrefixCheck]
+[NumericPrefixCheck.sysctl]
+path = '^/(?:usr/lib|etc)/sysctl\.d/[^/]+\.conf$'
+name = '^\d{2}-[^/]+\.conf$'
+
+[NumericPrefixCheck.dracut]
+path = '^/(?:usr/lib|etc)/dracut/dracut\.conf\.d/[^/]+\.conf$'
+name = '^\d{2}-[^/]+\.conf$'
 
 # Minimum size of files to check duplicates, in bytes
 DuplicatesMinSize = 2
