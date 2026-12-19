@@ -139,6 +139,11 @@ Note that all TOML configuration values are merged and not overridden.
 So e.g. values in a list are concatenated. If you need an override,
 use `*.override.*toml` configuration file, where all defined values are selected as default.
 
+If the spell checker complains about words that are fine in your packages, list them
+in plain text files, one word per line, and point `SpellcheckIgnore` to those files:
+
+    SpellcheckIgnore = ["/etc/xdg/rpmlint/words.txt", "/usr/share/my-ci/words.txt"]
+
 Additional option to control `rpmlint` behaviour is the addition of `rpmlintrc` file
 which uses old syntax for compatibility with old `rpmlint` releases, yet
 it can be normal `toml` file if you wish:

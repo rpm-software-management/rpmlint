@@ -72,6 +72,9 @@ RpmGamesGroup = "Games"
 SkipDocsRegexp = '\.(?:rtf|x?html?|svg|ml[ily]?)$'
 # Whether to use the Enchant spell checker for spell checking
 UseEnchant = true
+# Paths to plain text files with words the spell checker should ignore,
+# one word per line. Empty lines and lines starting with # are skipped.
+SpellcheckIgnore = []
 # Whether debug sources are expected to be in separate packages from
 # -debuginfo, typically -debugsource.
 UseDebugSource = true

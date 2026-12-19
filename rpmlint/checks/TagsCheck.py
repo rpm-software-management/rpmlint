@@ -8,7 +8,7 @@ import rpm
 from rpmlint import pkg as Pkg
 from rpmlint.checks import FilesCheck
 from rpmlint.checks.AbstractCheck import AbstractCheck
-from rpmlint.helpers import byte_to_string
+from rpmlint.helpers import byte_to_string, print_warning, readlines
 from rpmlint.spellcheck import Spellcheck
 
 CAPITALIZED_IGNORE_LIST = ('jQuery', 'openSUSE', 'wxWidgets', 'a', 'an', 'uWSGI')
@@ -50,6 +50,7 @@ class TagsCheck(AbstractCheck):
         self.valid_license_exceptions = config.configuration['ValidLicenseExceptions']
         if self.spellcheck:
             self.spellchecker = Spellcheck()
+            self.spellcheck_ignore = self._load_spellcheck_ignore(config.configuration['SpellcheckIgnore'])
 
         for i in ('obsoletes', 'conflicts', 'provides', 'recommends', 'suggests',
                   'enhances', 'supplements'):
@@ -70,6 +71,21 @@ class TagsCheck(AbstractCheck):
                                           """The value of the License tag was not recognized.  Known values are:
                                           '%s'.""" % ', '.join(self.valid_licenses),
                                           })
+
+    @staticmethod
+    def _load_spellcheck_ignore(paths):
+        """
+        Read the words to ignore in spell check from the given text files.
+        """
+        words = set()
+        for path in paths:
+            try:
+                lines = [line.strip() for line in readlines(path)]
+            except OSError as err:
+                print_warning(f'(none): W: unable to read SpellcheckIgnore file {path}: {err.strerror}')
+                continue
+            words.update(line for line in lines if line and not line.startswith('#'))
+        return words
 
     def _unexpanded_macros(self, pkg, tagname, value, is_url=False):
         if not value:
@@ -103,6 +119,8 @@ class TagsCheck(AbstractCheck):
 
         # List of words to ignore in spell check
         ignored_words = set()
+        if self.spellcheck:
+            ignored_words.update(self.spellcheck_ignore)
         for pf in pkg.files:
             ignored_words.update(pf.split('/'))
         for tag in ('provides', 'requires', 'conflicts', 'obsoletes'):

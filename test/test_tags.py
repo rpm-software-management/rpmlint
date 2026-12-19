@@ -11,12 +11,13 @@ from mockdata.mock_tags import (
 )
 import pytest
 from rpmlint.checks.TagsCheck import TagsCheck
+from rpmlint.config import Config
 from rpmlint.filter import Filter
 import rpmlint.spellcheck
 
 from Testing import CONFIG, get_tested_package
 from Testing import get_tested_mock_package
-from Testing import HAS_ENGLISH_DICTIONARY, HAS_FRENCH_DICTIONARY
+from Testing import HAS_ENGLISH_DICTIONARY, HAS_FRENCH_DICTIONARY, TEST_CONFIG
 
 
 @pytest.fixture(scope='function', autouse=True)
@@ -476,6 +477,50 @@ def test_description_spelling_error(tmp_path, package, tagscheck):
     test.check(get_tested_package(package, tmp_path))
     out = output.print_results(output.results)
     assert 'E: spelling-error' in out
+
+
+def _check_spellcheck_ignore(tmp_path, *word_files):
+    # one config per file, the lists are merged
+    configs = []
+    for i, word_file in enumerate(word_files):
+        config = tmp_path / f'config{i}.toml'
+        config.write_text(f"SpellcheckIgnore = ['{word_file}']\n")
+        configs.append(config)
+    config = Config(TEST_CONFIG + configs)
+    output = Filter(config)
+    test = TagsCheck(config, output)
+    test.check(get_tested_package('binary/crypto-policy', tmp_path))
+    return output.print_results(output.results)
+
+
+@pytest.mark.skipif(not rpmlint.spellcheck.ENCHANT, reason='Missing enchant bindings')
+@pytest.mark.skipif(not HAS_ENGLISH_DICTIONARY, reason='Missing English dictionary')
+def test_spellcheck_ignore(tmp_path):
+    out = _check_spellcheck_ignore(tmp_path)
+    assert "spelling-error ('soname', 'Summary" in out
+    assert "spelling-error ('consectetuer', '%description" in out
+    assert "spelling-error ('adipiscing', '%description" in out
+
+    jargon = tmp_path / 'jargon.txt'
+    jargon.write_text('# common jargon\n\n  SOname\n#adipiscing\n')
+    distro = tmp_path / 'distro.txt'
+    distro.write_text('consectetuer\n')
+    out = _check_spellcheck_ignore(tmp_path, jargon, distro)
+    assert "spelling-error ('soname'" not in out
+    assert "spelling-error ('consectetuer'" not in out
+    assert "spelling-error ('adipiscing'" in out
+
+
+@pytest.mark.skipif(not rpmlint.spellcheck.ENCHANT, reason='Missing enchant bindings')
+@pytest.mark.skipif(not HAS_ENGLISH_DICTIONARY, reason='Missing English dictionary')
+def test_spellcheck_ignore_missing_file(tmp_path, capsys):
+    missing = tmp_path / 'missing.txt'
+    words = tmp_path / 'words.txt'
+    words.write_text('consectetuer\n')
+    out = _check_spellcheck_ignore(tmp_path, missing, words)
+    assert f'unable to read SpellcheckIgnore file {missing}' in capsys.readouterr().err
+    assert "spelling-error ('soname'" in out
+    assert "spelling-error ('consectetuer'" not in out
 
 
 @pytest.mark.parametrize('package', [
