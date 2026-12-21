@@ -119,6 +119,9 @@ and source packages as well as spec files can be checked.
 %doc README*
 %{_bindir}/rpmlint
 %{_bindir}/rpmdiff
+%{_mandir}/man1/rpmlint.1*
+%{_mandir}/man1/rpmdiff.1*
+%{_mandir}/man5/rpmlintrc.5*
 %{python3_sitelib}/rpmlint*
 
 
