@@ -1,0 +1,158 @@
+.TH RPMLINTRC 5 "2026-12-21" "rpmlint" "File Formats"
+.SH NAME
+rpmlintrc \- per\-package filters and scores for rpmlint
+.SH DESCRIPTION
+An rpmlintrc file suppresses
+.BR rpmlint (1)
+messages that are known to be acceptable for one particular package, and
+changes the badness score of individual messages. It lives beside the package
+it belongs to, so the exceptions travel with that package instead of being
+applied to everything.
+.PP
+The file looks like Python, for historical reasons, but it is
+.B not
+executed.
+.BR rpmlint (1)
+reads it line by line and recognises exactly two directives,
+.B addFilter
+and
+.BR setBadness .
+Every other line, including
+.IR "from Config import *" ,
+.I import
+statements and any other Python code, is ignored. Do not expect anything
+beyond the two directives to have an effect.
+.SH DIRECTIVES
+.TP
+.BI addFilter( \(dqREGEX\(dq )
+Suppress every message whose output line matches the Python regular
+expression \fIREGEX\fR.
+.TP
+.BI setBadness( \(dqCHECK\(dq ", " SCORE )
+Set the badness of the message \fICHECK\fR to \fISCORE\fR, which must be a
+non\-negative integer. Badness accumulates over a run and is compared against
+.I BadnessThreshold
+from the configuration.
+.PP
+The directive must be the first thing on the line, apart from leading
+whitespace. Arguments may be quoted with single or double quotes; the
+expression given to
+.B addFilter
+may also carry an
+.I r
+prefix, and the score given to
+.B setBadness
+may be quoted or bare. Anything after the closing parenthesis, such as a
+trailing semicolon, is ignored, and so is any line that does not begin with
+one of the two directives, which is what makes
+.I #
+work as a comment.
+.SH WHAT A FILTER MATCHES
+The expression given to
+.B addFilter
+is not matched against the message name alone. It is searched for, as a
+regular expression, anywhere in the whole uncoloured output line, which has
+the form:
+.PP
+.RS
+.nf
+\fIPACKAGE\fR.\fIARCH\fR:[\fILINE\fR:] \fILEVEL\fR: \fICHECK\fR \fIDETAILS\fR
+.fi
+.RE
+.PP
+where the line number is present only for messages that have one, as in spec
+file checks. For example:
+.PP
+.RS
+.nf
+mypackage.x86_64: W: no\-manual\-page\-for\-binary mytool
+mypackage.spec:42: W: macro\-in\-comment %{name}
+.fi
+.RE
+.PP
+That is why a bare message name works as a broad filter, while adding the
+level, the package name or the offending path narrows it down:
+.PP
+.RS
+.nf
+# every missing man page in this package
+addFilter("no\-manual\-page\-for\-binary")
+.sp
+# only this one binary
+addFilter("no\-manual\-page\-for\-binary mytool")
+.sp
+# only when reported as a warning
+addFilter("W: no\-manual\-page\-for\-binary")
+.sp
+# regular expression metacharacters work
+addFilter("devel\-file\-in\-non\-devel\-package .*/tests/.*")
+.fi
+.RE
+.PP
+Because the match is a search rather than a full match, a filter is as broad
+as the shortest string that identifies it. Prefer the narrowest expression
+that covers the case at hand, so that a genuine problem appearing later is
+still reported.
+.SH UNUSED FILTERS
+A filter that matches nothing during a run is reported as
+.IR unused\-rpmlintrc\-filter .
+That usually means the message it was written for has been fixed, or the
+expression no longer matches, and the line can be removed. Pass
+.B \-\-ignore\-unused\-rpmlintrc
+to
+.BR rpmlint (1)
+to suppress that report.
+.PP
+A filter can also appear unused because the message it names is listed in
+.I BlockedFilters
+in the configuration. Messages named there are never filtered out, whatever
+an rpmlintrc file asks for. The list is empty by default; a distribution may
+set it to protect checks it considers mandatory.
+.SH FILE DISCOVERY
+When
+.BR rpmlint (1)
+is given exactly one file or directory argument and no
+.B \-\-rpmlintrc
+option, it looks in that directory (or in the directory containing that file)
+for files matching
+.I *.rpmlintrc
+and then
+.IR *\-rpmlintrc ,
+in that order. Exactly one match is loaded. If more than one file matches,
+.BR rpmlint (1)
+prints a warning and loads none of them, so keep a single rpmlintrc per
+directory.
+.PP
+No rpmlintrc is discovered automatically when more than one argument is
+given, or when
+.B \-\-rpmlintrc
+is used. In those cases name the file explicitly:
+.PP
+.RS
+.nf
+rpmlint \-r mypackage.rpmlintrc ./mypackage\-1.0\-1.x86_64.rpm
+.fi
+.RE
+.SH EXAMPLE
+.PP
+.RS
+.nf
+# mypackage.rpmlintrc
+.sp
+# Upstream ships no manual page for the helper binary.
+addFilter("no\-manual\-page\-for\-binary mypackage\-helper")
+.sp
+# The test data really does contain a zero length file.
+addFilter("zero\-length /usr/share/mypackage/tests/empty")
+.sp
+# Treat a spelling complaint as cosmetic rather than scored.
+setBadness("spelling\-error", 0)
+.fi
+.RE
+.SH SEE ALSO
+.BR rpmlint (1),
+.BR rpmdiff (1)
+.SH BUGS
+Report bugs at
+.UR https://github.com/rpm-software-management/rpmlint/issues
+.UE .

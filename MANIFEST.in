@@ -3,5 +3,6 @@ include COPYING
 include README.md
 include conftest.py
 recursive-include configs *.toml
+recursive-include docs *.1 *.5
 recursive-include rpmlint *.toml
 recursive-include test *

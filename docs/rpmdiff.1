@@ -1,0 +1,136 @@
+.TH RPMDIFF 1 "2026-12-21" "rpmlint" "User Commands"
+.SH NAME
+rpmdiff \- show basic differences between two rpm packages
+.SH SYNOPSIS
+.B rpmdiff
+[\fIOPTION\fR]... \fIRPM_ORIG\fR \fIRPM_NEW\fR
+.SH DESCRIPTION
+.B rpmdiff
+compares two rpm packages and reports what changed between them. It looks at
+three things:
+.IP \(bu 2
+a fixed set of header tags:
+.IR NAME ,
+.IR SUMMARY ,
+.IR DESCRIPTION ,
+.IR GROUP ,
+.IR LICENSE ,
+.IR URL ,
+and the
+.IR PREIN ,
+.IR POSTIN ,
+.IR PREUN ,
+.IR POSTUN ,
+.I PRETRANS
+and
+.I POSTTRANS
+scriptlets;
+.IP \(bu 2
+all eight kinds of dependency:
+.IR REQUIRES ,
+.IR PROVIDES ,
+.IR CONFLICTS ,
+.IR OBSOLETES ,
+.IR RECOMMENDS ,
+.IR SUGGESTS ,
+.I ENHANCES
+and
+.IR SUPPLEMENTS ;
+.IP \(bu 2
+the list of files, and for files present in both, which of their properties
+differ.
+.PP
+Version and release are not compared as such, and the self\-provide that
+carries them is discounted, so a plain version bump is not reported as a
+change in
+.IR PROVIDES .
+.PP
+This makes it useful for reviewing what a rebuild actually changed, and for
+checking that an update does not alter files, scriptlets or dependencies by
+accident.
+.SH OPTIONS
+.TP
+.BR \-V ", " \-\-version
+Show the version and exit.
+.TP
+.BR \-i ", " \-\-ignore " \fIPROPERTY\fR..."
+Ignore the named file properties when comparing. One or more of:
+.RS
+.IP \fBS\fR 4
+size
+.IP \fBM\fR 4
+mode
+.IP \fB5\fR 4
+checksum
+.IP \fBD\fR 4
+device
+.IP \fBN\fR 4
+number of links
+.IP \fBL\fR 4
+state
+.IP \fBV\fR 4
+vflags
+.IP \fBU\fR 4
+user
+.IP \fBG\fR 4
+group
+.IP \fBF\fR 4
+fflags
+.IP \fBT\fR 4
+time
+.RE
+.TP
+.BR \-e ", " \-\-exclude " \fIGLOB\fR..."
+Do not report differences for paths matching \fIGLOB\fR. An absolute pattern,
+one starting with
+.IR / ,
+also excludes everything inside a matching directory. A relative pattern
+excludes matching files wherever they occur, but not the contents of a
+matching directory.
+.SH USAGE NOTE
+.B \-\-ignore
+and
+.B \-\-exclude
+both take any number of values, so the package arguments that follow them
+would be swallowed as further values. Separate them with
+.IR \-\- ,
+or put the options after the package arguments:
+.PP
+.RS
+.nf
+rpmdiff \-i 5 T \-\- old.rpm new.rpm
+rpmdiff old.rpm new.rpm \-i 5 T
+.fi
+.RE
+.SH EXIT STATUS
+.TP
+.B 0
+The packages are equivalent under the options given.
+.TP
+.B 1
+Differences were found.
+.SH EXAMPLES
+Compare two builds while ignoring timestamps and checksums, which a rebuild
+changes on its own:
+.PP
+.RS
+.nf
+rpmdiff \-i T 5 \-\- mypackage\-1.0\-1.x86_64.rpm mypackage\-1.0\-2.x86_64.rpm
+.fi
+.RE
+.PP
+Compare, ignoring everything under the documentation directory:
+.PP
+.RS
+.nf
+rpmdiff \-e /usr/share/doc \-\- old.rpm new.rpm
+.fi
+.RE
+.SH SEE ALSO
+.BR rpmlint (1),
+.BR rpmlintrc (5),
+.BR rpm (8)
+.SH BUGS
+Report bugs at
+.UR https://github.com/rpm-software-management/rpmlint/issues
+.UE .
