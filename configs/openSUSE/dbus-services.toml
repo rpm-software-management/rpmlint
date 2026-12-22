@@ -1820,3 +1820,13 @@ hash     = "acc78e598f4e79f092acf7313993f4f11d2bf579bd1479d6606a40081a5bef70"
 path     = "/usr/share/dbus-1/system.d/org.kde.kcontrol.kcmmddm.conf"
 digester = "xml"
 hash     = "cfc4b032559beb94de60eb36660d0c7ad1faf1248f7091f56a23302d13358eb0"
+
+[[FileDigestGroup]]
+package  = "NetworkManager-shadowsocks"
+note     = "network manager plugin service, not accessible to non-root"
+bug      = "bsc#1291209"
+type     = "dbus"
+[[FileDigestGroup.digests]]
+path     = "/usr/share/dbus-1/system.d/org.freedesktop.NetworkManager.shadowsocks.conf"
+digester = "xml"
+hash     = "def5d37c9cebbaa6395963250ba66dab3791be9f34438f5ea543e733c0036882"
