@@ -1,0 +1,190 @@
+.TH RPMLINT 1 "2026-12-21" "rpmlint" "User Commands"
+.SH NAME
+rpmlint \- check for common problems in rpm packages
+.SH SYNOPSIS
+.B rpmlint
+[\fIOPTION\fR]... [\fIRPMFILE\fR]...
+.SH DESCRIPTION
+.B rpmlint
+runs a set of checks against binary packages, source packages and spec files,
+and reports problems that would otherwise be found only by a reviewer or by
+users of the package.
+.PP
+Each \fIRPMFILE\fR argument may be a
+.I .rpm
+file, a
+.I .spm
+file, a
+.I .spec
+file, or a directory, which is searched for those. Shell wildcards in the
+argument are expanded by
+.B rpmlint
+itself, so they still work when the shell has not expanded them. Packages that
+are already installed can be checked with
+.BR \-\-installed .
+.PP
+Running
+.B rpmlint
+with no arguments prints the help text and exits successfully.
+.SH OPTIONS
+.TP
+.BR \-h ", " \-\-help
+Show a usage summary and exit.
+.TP
+.BR \-V ", " \-\-version
+Show the version and exit.
+.TP
+.BR \-c ", " \-\-config " \fIPATH\fR"
+Load additional configuration from \fIPATH\fR, which is either a single
+.I .toml
+file or a directory, in which case every
+.I *.toml
+file in it is loaded. Settings loaded this way take precedence over the
+system configuration. The command exits with status 2 if \fIPATH\fR does not
+exist.
+.TP
+.BR \-e ", " \-\-explain " \fIMESSAGE_ID\fR..."
+Print the detailed description of each named message, such as
+.IR no\-manual\-page\-for\-binary ,
+and exit without checking anything.
+.TP
+.BR \-r ", " \-\-rpmlintrc ", " \-\-file " \fIFILE\fR"
+Load the given rpmlintrc file. May be repeated to load several. When this
+option is used, no rpmlintrc file is discovered automatically. See
+.BR rpmlintrc (5).
+.TP
+.BR \-v ", " \-\-verbose ", " \-\-info
+Print the detailed explanation after every message that has one.
+.TP
+.BR \-p ", " \-\-print\-config
+Print the configuration that is in effect, as TOML, and exit. This is the
+reliable way to see which configuration files were loaded and what the merged
+result is.
+.TP
+.BR \-i ", " \-\-installed " \fINAME\fR..."
+Check the named installed packages instead of files on disk.
+.TP
+.BR \-t ", " \-\-time\-report
+Print how long each check took.
+.TP
+.BR \-T ", " \-\-profile
+Print a cProfile report for the run.
+.TP
+.B \-\-ignore\-unused\-rpmlintrc
+Do not report
+.I unused\-rpmlintrc\-filter
+for filters that matched nothing.
+.TP
+.BI \-\-checks= CHECK\fR[,\fICHECK\fR]...
+Run only the named checks. This is a debugging aid.
+.TP
+.B \-\-check\-source\-binaries
+Scan source files and archives for pre-built binaries.
+.TP
+.BR \-s ", " \-\-strict
+Treat every message as an error, including warnings.
+.TP
+.BR \-P ", " \-\-permissive
+Treat errors as non-fatal, so that they are reported but do not change the
+exit status.
+.PP
+.B \-\-strict
+and
+.B \-\-permissive
+are mutually exclusive.
+.SH EXIT STATUS
+.TP
+.B 0
+No errors were reported, or
+.B \-\-permissive
+was used, or the run only printed the configuration, an explanation or the
+help text.
+.TP
+.B 2
+A file or directory named on the command line does not exist, or the path
+given to
+.B \-\-config
+does not exist.
+.TP
+.B 3
+A package could not be read.
+.TP
+.B 4
+A configuration file could not be parsed.
+.TP
+.B 64
+Errors were reported.
+.TP
+.B 65
+Errors were reported, but all of them are warnings that
+.B \-\-strict
+promoted to errors.
+.TP
+.B 66
+The accumulated badness score exceeded
+.IR BadnessThreshold .
+This outranks the statuses above.
+.SH FILES
+.TP
+.I configdefaults.toml
+Shipped inside the installed
+.I rpmlint
+Python package. Holds the defaults for every setting and is always loaded
+first.
+.TP
+.I $XDG_CONFIG_DIRS/rpmlint/*.toml
+System configuration, typically
+.IR /etc/xdg/rpmlint/*.toml .
+Every
+.I *.toml
+file in each directory is loaded, in the order the directories are listed.
+A file whose name contains
+.I .override.
+replaces the values it sets rather than merging into them, and is loaded
+after the others.
+.TP
+.IR *.rpmlintrc ", " *\-rpmlintrc
+Per\-package filters, discovered next to the package being checked. See
+.BR rpmlintrc (5).
+.SH EXAMPLES
+Check a built package and explain every message:
+.PP
+.RS
+.nf
+rpmlint \-v ./mypackage\-1.0\-1.x86_64.rpm
+.fi
+.RE
+.PP
+Check a spec file and an installed package:
+.PP
+.RS
+.nf
+rpmlint mypackage.spec
+rpmlint \-i bash
+.fi
+.RE
+.PP
+Find out what a message means without running a check:
+.PP
+.RS
+.nf
+rpmlint \-e no\-manual\-page\-for\-binary
+.fi
+.RE
+.PP
+See which configuration is actually in effect:
+.PP
+.RS
+.nf
+rpmlint \-p
+.fi
+.RE
+.SH SEE ALSO
+.BR rpmlintrc (5),
+.BR rpmdiff (1),
+.BR rpm (8),
+.BR rpmbuild (8)
+.SH BUGS
+Report bugs at
+.UR https://github.com/rpm-software-management/rpmlint/issues
+.UE .
