@@ -31,9 +31,7 @@ class NumericPrefixCheck(AbstractCheck):
         for fname in pkg.files:
             basename = os.path.basename(fname)
             for rule in self.rules:
-                if not rule.path_re.fullmatch(fname):
-                    continue
-                if not rule.name_re.fullmatch(basename):
+                if rule.path_re.fullmatch(fname) and not rule.name_re.fullmatch(basename):
                     self.output.add_info('W', pkg,
                                          'dropin-without-numeric-prefix',
                                          fname, f'({rule.name})')
