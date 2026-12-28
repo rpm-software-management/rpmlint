@@ -440,6 +440,30 @@ def test_run_rpmlintrc_multiple(capsys, packages):
     assert '0 badness' in out
 
 
+@pytest.mark.parametrize('spec', [Path('test/spec/recursive-global.spec')])
+def test_run_same_spec_twice(capsys, spec):
+    """
+    A %global macro from one spec file must not leak into the next one.
+
+    The macro below is not defined before the first spec file is parsed,
+    so the first parse defines it as 'xvfb-run %__rpmlint_test_cmd'. If
+    this definition leaks, the second parse expands the macro into itself
+    (issue #1649).
+    """
+    additional_options = {
+        'rpmfile': [spec, spec],
+    }
+    options = {**options_preset, **additional_options}
+    linter = Lint(options)
+    linter.checks = {'SpecCheck': linter.checks['SpecCheck']}
+    linter.run()
+    out, err = capsys.readouterr()
+    assert not err
+    assert '0 packages and 2 specfiles checked' in out
+    assert 'specfile-error' not in out
+    assert '0 errors' in out
+
+
 @pytest.mark.skipif(not HAS_CHECKBASHISMS, reason='Optional dependency checkbashisms not installed')
 @pytest.mark.skipif(not HAS_DASH, reason='Optional dependency dash not installed')
 @pytest.mark.parametrize('packages', [Path('test/rpmlintrc/single/sample.spec')])

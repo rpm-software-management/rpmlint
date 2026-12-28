@@ -17,14 +17,11 @@ import tempfile
 import time
 from urllib.parse import urljoin
 
-try:
-    import magic
-    has_magic = True
-except ImportError:
-    has_magic = False
+import magic
 import rpm
 from rpmlint.helpers import (byte_to_string, ENGLISH_ENVIRONMENT,
-                             print_warning, pushd)
+                             EXTRACTION_ENVIRONMENT, print_warning,
+                             pushd)
 from rpmlint.pkgfile import PkgFile
 import zstandard as zstd
 
@@ -393,7 +390,7 @@ class AbstractPkg:
                 magic_description = "symbolic link to `%s'" % pkgfile.linkto
             elif not pkgfile.size:
                 magic_description = 'empty'
-        if not magic_description and not pkgfile.is_ghost and has_magic:
+        if not magic_description and not pkgfile.is_ghost:
             start = time.monotonic()
             magic_description = get_magic(pkgfile.path)
             self.timers['libmagic'] += time.monotonic() - start
@@ -624,11 +621,11 @@ class Pkg(AbstractPkg):
                 stderr = None if verbose else subprocess.DEVNULL
                 if shutil.which('rpm2archive'):
                     with open(filename, 'rb') as rpm_data:
-                        subprocess.check_output('rpm2archive - | tar -xz && chmod -R +rX .', shell=True, env=ENGLISH_ENVIRONMENT,
+                        subprocess.check_output('rpm2archive - | tar -xz && chmod -R +rX .', shell=True, env=EXTRACTION_ENVIRONMENT,
                                                 stderr=stderr, stdin=rpm_data)
                 else:
                     command_str = f'rpm2cpio {quote(str(filename))} | cpio -id && chmod -R +rX .'
-                    subprocess.check_output(command_str, shell=True, env=ENGLISH_ENVIRONMENT, stderr=stderr)
+                    subprocess.check_output(command_str, shell=True, env=EXTRACTION_ENVIRONMENT, stderr=stderr)
             self.extracted = True
         return dirname
 

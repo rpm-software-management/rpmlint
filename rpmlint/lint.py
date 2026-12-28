@@ -7,6 +7,7 @@ import sys
 from tempfile import gettempdir
 import time
 
+import rpm
 from rpmlint.color import Color
 from rpmlint.config import Config
 from rpmlint.filter import Filter
@@ -31,6 +32,8 @@ class Lint:
             self.config = Config(options['config'])
         else:
             self.config = Config()
+        if options.get('check_source_binaries'):
+            self.config.configuration['CheckSourceBinaries'] = True
         if options['profile']:
             self.profile = cProfile.Profile()
             self.profile.enable()
@@ -333,9 +336,14 @@ class Lint:
     def reset_checks(self):
         """
         Reset all check objects to set to the default state
+
+        Parsing a spec file adds its %global macros to the rpm state, so
+        also reload the rpm configuration to keep them from leaking into
+        the next file.
         """
         for check in self.checks.values():
             check.reset()
+        rpm.reloadConfig()
 
     def load_check(self, name):
         """Load a (check) module by its name, unless it is already loaded."""
