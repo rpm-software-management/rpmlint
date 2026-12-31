@@ -29,6 +29,7 @@ obsolete_tags_regex = re_tag_compile(r'(?:Serial|Copyright)')
 buildroot_regex = re_tag_compile('BuildRoot')
 prefix_regex = re_tag_compile('Prefix')
 packager_regex = re_tag_compile('Packager')
+summary_regex = re.compile(r'^Summary(?:\([^)]*\))?:', re.IGNORECASE)
 buildarch_regex = re_tag_compile('BuildArch(?:itectures)?')
 buildprereq_regex = re_tag_compile('BuildPreReq')
 prereq_regex = re_tag_compile(r'PreReq(\(.*\))')
@@ -424,6 +425,14 @@ class SpecCheck(AbstractCheck):
             self.patches_auto_applied = True
 
     def _checkline_break_space(self, line):
+        # A non-break space is fine in text that is only shown to the user.
+        # A line that starts with % can be a macro or a new section, so it is
+        # still checked.
+        if summary_regex.search(line) or (
+                self.current_section in ('description', 'changelog') and
+                not line.startswith('%')):
+            return
+
         char = line.find(UNICODE_NBSP)
         if char != -1:
             self.output.add_info('W', self.pkg, 'non-break-space', 'line %s, char %d' %
