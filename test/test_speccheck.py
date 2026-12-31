@@ -147,10 +147,12 @@ def test_check_non_break_space(package, speccheck):
     pkg = get_tested_spec_package(package)
     test.check_spec(pkg)
     out = output.print_results(output.results)
-    assert 'W: non-break-space' in out
+    assert 'W: non-break-space line 5,' in out
+    # A section line after the description is still checked
+    assert 'W: non-break-space line 15,' in out
 
 
-@pytest.mark.parametrize('package', ['spec/SpecCheck2'])
+@pytest.mark.parametrize('package', ['spec/SpecCheck2', 'spec/non-break-space-in-text'])
 def test_check_non_break_space_not_applied(package, speccheck):
     """Test if specfile does not have any nbsp character."""
     output, test = speccheck
